@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local retail data and generated training/batch outputs
+/data/raw/
+/artifacts/
+/online_retail_II.csv

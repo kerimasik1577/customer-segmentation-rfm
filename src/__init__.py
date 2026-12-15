@@ -1,0 +1,1 @@
+"""Reproducible RFM customer segmentation."""
