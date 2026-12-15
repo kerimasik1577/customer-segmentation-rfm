@@ -11,6 +11,10 @@ ALIASES = {"invoiceno": "invoice", "unitprice": "price", "customerid": "customer
 REQUIRED = {"invoice", "quantity", "price", "invoicedate", "customer id"}
 
 
+class NoEligibleSales(ValueError):
+    """There are no qualifying purchases at the requested snapshot."""
+
+
 def read_transactions(path: Path) -> pd.DataFrame:
     """Read both sheets of the official workbook or a compatible CSV export."""
     if path.suffix.lower() == ".xlsx":
@@ -53,12 +57,12 @@ def build_rfm(raw: pd.DataFrame, as_of: str = DEFAULT_AS_OF) -> tuple[pd.DataFra
     if not (np.isfinite(ids) & (ids > 0) & (ids == np.floor(ids))).all():
         raise ValueError("Customer IDs must be finite positive integers.")
     df["customer id"] = df["customer id"].astype("int64")
-    df["invoicedate"] = pd.to_datetime(df["invoicedate"], errors="raise")
+    df["invoicedate"] = pd.to_datetime(df["invoicedate"], errors="raise", format="mixed")
     if df["invoicedate"].isna().any() or df["invoicedate"].dt.tz is not None:
         raise ValueError("Eligible sales lines require valid timezone-naive dates.")
     df = df.loc[df["invoicedate"] <= cutoff].copy()
     if df.empty:
-        raise ValueError("No eligible sales lines at or before the snapshot.")
+        raise NoEligibleSales("No eligible sales lines at or before the snapshot.")
 
     df["total_price"] = df["quantity"] * df["price"]
     rfm = df.groupby("customer id", sort=True).agg(
