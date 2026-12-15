@@ -4,6 +4,19 @@ Turn retail invoice lines into customer profiles: how recently a customer bought
 
 **Use case:** help a retail analyst prioritize which customers to investigate for retention, loyalty or reactivation. The segments are descriptive. No campaign uplift or future purchase prediction has been measured.
 
+## Interactive demo
+
+Run from the repository root with Python 3.12 (inside your virtual environment):
+
+```bash
+python -m pip install -r requirements-demo.txt
+python -m streamlit run app/streamlit_app.py
+```
+
+The demo opens with [synthetic transactions](data/demo_transactions.csv). It shows customer and gross-sales shares, a two-date transition matrix, and customer-level CSV downloads. In the default example, **5 of 18 customers change segment**, and **3 are newly observed**. Upload a compatible CSV to use your own history.
+
+Both snapshots use the same frozen historical model and include eligible purchases through the end of the selected day. No fitting on uploads. “New” means no earlier eligible purchase in the supplied file, and gross sales exclude cancellations and returns. Keep real customer data out of public deployments.
+
 ## Historical benchmark
 
 A fresh run from the official workbook matched **all 5,878 historical customer assignments**. See the [measured run](reports/reference_metrics.json). The notebook records **1,067,371** input lines, **805,549** eligible sales lines and **5,878** customer profiles at the December 11, 2011 snapshot. Among the tested values of *k* from 2 to 10, **k=2** gave the highest training silhouette (**0.4377**). The project retains **k=4** (**0.3678**) to separate four business profiles. These are in-sample diagnostics, not accuracy or independent validation.
