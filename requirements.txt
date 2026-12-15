@@ -1,6 +1,8 @@
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-joblib
+# Reproducible reference environment: Python 3.12
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.7.2
+joblib==1.5.3
+threadpoolctl==3.6.0
+openpyxl==3.1.5
